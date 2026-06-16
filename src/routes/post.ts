@@ -51,8 +51,6 @@ router.get(
     try {
       const post = await Post.findById(req.params.postId);
       if (!post) return res.status(404).json({ message: "post not found" });
-      if (post.user.toString() === req.user._id)
-        return res.status(404).json({ message: "cannot vote yourself" });
       if (
         !post.upVotes.includes(req.user._id) &&
         !post.downVotes.includes(req.user._id)
@@ -77,8 +75,6 @@ router.get(
     try {
       const post = await Post.findById(req.params.postId);
       if (!post) return res.status(404).json({ message: "post not found" });
-      if (post.user.toString() === req.user._id)
-        return res.status(404).json({ message: "cannot downvote yourself" });
       if (
         !post.upVotes.includes(req.user._id) &&
         !post.downVotes.includes(req.user._id)
