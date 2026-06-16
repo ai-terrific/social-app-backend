@@ -6,6 +6,8 @@ export interface IUser extends Document {
   password: string;
   followers: Types.ObjectId[];
   following: Types.ObjectId[];
+  avatar: string;
+  introduction: string;
 }
 
 const userSchema = new Schema<IUser>(
@@ -36,6 +38,12 @@ const userSchema = new Schema<IUser>(
         ref: "User",
       },
     ],
+    avatar: {
+      type: String,
+    },
+    introduction: {
+      type: String,
+    },
   },
   {
     timestamps: true,

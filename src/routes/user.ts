@@ -63,6 +63,18 @@ router.get(
   },
 );
 
+//set introduction
+router.post(
+  "/intro",
+  authenticateToken,
+  async (req: Request, res: Response) => {
+    const user = await User.findByIdAndUpdate(req.user._id, {
+      $set: { introduction: req.body.introduction },
+    });
+    res.status(200).json({ user });
+  },
+);
+
 //follow user
 router.get(
   "/:id/follow",

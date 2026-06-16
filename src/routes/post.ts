@@ -2,6 +2,7 @@ import express, { Request, Response, NextFunction } from "express";
 import Post from "../models/Post";
 
 import authenticateToken from "../middlewares/auth";
+import User from "../models/User";
 
 const router = express.Router();
 
@@ -28,15 +29,23 @@ router.post(
 );
 
 //get posts
-router.get("/", async (req: Request, res: Response) => {
+router.get("/", authenticateToken, async (req: Request, res: Response) => {
   try {
-    const posts = await Post.find()
+    const currentUser = await User.findById(req.user._id);
+    if (!currentUser)
+      return res.status(404).json({ message: "User not found" });
+    const posts = await Post.find({
+      $or: [
+        { user: currentUser._id },
+        { user: { $in: currentUser.followers } },
+        { user: { $in: currentUser.following } },
+      ],
+    })
       .populate("user", ["username", "email"])
       .populate("upVotes", "username")
       .populate("downVotes", "username")
       .populate("comments.user", "username")
-      .sort({ createdAt: -1 })
-      .sort({ "comments.createdAt": 1 });
+      .sort({ createdAt: -1 });
     res.status(201).json(posts);
   } catch (err: any) {
     res.status(400).json({ message: err.message });

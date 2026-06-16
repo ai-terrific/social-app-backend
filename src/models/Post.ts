@@ -1,13 +1,13 @@
-import { Schema, model, Document } from "mongoose";
+import { Schema, Types, model, Document } from "mongoose";
 
 export interface IPost extends Document {
-  user: Schema.Types.ObjectId;
+  user: Types.ObjectId;
   title: string;
   content: string;
-  upVotes: Schema.Types.ObjectId[];
-  downVotes: Schema.Types.ObjectId[];
+  upVotes: Types.ObjectId[];
+  downVotes: Types.ObjectId[];
   comments: {
-    user: Schema.Types.ObjectId;
+    user: Types.ObjectId;
     content: string;
     createdAt?: Date;
   }[];
