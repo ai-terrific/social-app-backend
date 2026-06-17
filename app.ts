@@ -4,7 +4,6 @@ import cors from "cors";
 import morgan from "morgan";
 
 import userRoutes from "./src/routes/user";
-import postRoutes from "./src/routes/post";
 
 const app = express();
 
@@ -14,7 +13,6 @@ app.use(cors({ origin: true, credentials: true }));
 app.use(morgan("dev"));
 
 app.use("/api/user", userRoutes);
-app.use("/api/post", postRoutes);
 
 app.use(express.static("public"));
 
