@@ -232,4 +232,32 @@ router.post(
   },
 );
 
+//set introduction
+router.post(
+  "/introduction",
+  authenticateToken,
+  async (req: Request, res: Response) => {
+    try {
+      const user = await User.findByIdAndUpdate(
+        req.user._id,
+        { $set: { introduction: req.body.introduction } },
+        { new: true },
+      )
+        .select("-password")
+        .populate("followers following", ["-password"]);
+
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      return res.status(200).json({
+        message: "Introduction updated successfully",
+        user,
+      });
+    } catch (err: any) {
+      res.status(400).json({ message: err.message });
+    }
+  },
+);
+
 export default router;
