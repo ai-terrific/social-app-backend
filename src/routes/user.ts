@@ -1,12 +1,17 @@
 import express, { Request, Response } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import User from "../models/User";
+import formidable from "formidable";
+import fs from "fs";
+import path from "path";
 
+import User from "../models/User";
 import authenticateToken from "../middlewares/auth";
 import { JWT_SECRET } from "../config";
 
 const router = express.Router();
+
+const avatarDir = path.resolve(__dirname, "../../public/avatar");
 
 //register user
 router.post("/register", async (req: Request, res: Response) => {
@@ -44,6 +49,8 @@ router.post("/login", async (req: Request, res: Response) => {
       _id: user._id,
       username: user.username,
       email: user.email,
+      avatar: user.avatar,
+      introduction: user.introduction,
       followers: user.followers,
       following: user.following,
     },
@@ -99,7 +106,7 @@ router.get(
         await currentUser.save();
         await userToFollow.save();
         const users = await User.find().select(
-          "email username following followers _id",
+          "email username following followers _id avatar introduction",
         );
         res
           .status(201)
@@ -140,7 +147,7 @@ router.get(
         await currentUser.save();
         await userToUnfollow.save();
         const users = await User.find().select(
-          "email username following followers _id",
+          "email username following followers _id avatar introduction",
         );
         res
           .status(201)
@@ -157,7 +164,7 @@ router.get(
 router.get("/explore", async (req: Request, res: Response) => {
   try {
     const users = await User.find().select(
-      "email username following followers _id",
+      "email username following followers _id avatar introduction",
     );
     res.status(200).json(users);
   } catch (err: any) {
@@ -178,5 +185,51 @@ router.get("/:id", async (req: Request, res: Response) => {
     res.status(400).json({ message: err.message });
   }
 });
+
+//set avatar
+router.post(
+  "/avatar",
+  authenticateToken,
+  async (req: Request, res: Response) => {
+    try {
+      fs.mkdirSync(avatarDir, { recursive: true });
+
+      const form = formidable({
+        uploadDir: avatarDir,
+        keepExtensions: true,
+        filter: ({ mimetype }) => Boolean(mimetype?.startsWith("image/")),
+      });
+
+      const [, files] = await form.parse(req);
+      const uploadedFile = files.avatar || files.file;
+      const file = Array.isArray(uploadedFile) ? uploadedFile[0] : uploadedFile;
+
+      if (!file) {
+        return res.status(400).json({ error: "No file uploaded" });
+      }
+
+      const avatarPath = `/avatar/${path.basename(file.filepath)}`;
+
+      const user = await User.findByIdAndUpdate(
+        req.user._id,
+        { $set: { avatar: avatarPath } },
+        { new: true },
+      ).select("-password");
+
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      return res.status(200).json({
+        message: "Avatar uploaded successfully",
+        avatar: avatarPath,
+        user,
+      });
+    } catch (err: any) {
+      console.log(err);
+      res.status(400).json({ message: err.message });
+    }
+  },
+);
 
 export default router;
