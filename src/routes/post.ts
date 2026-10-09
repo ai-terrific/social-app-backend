@@ -37,6 +37,7 @@ router.get("/", async (req: Request, res: Response) => {
       .populate("comments.user", "username")
       .sort({ createdAt: -1 })
       .sort({ "comments.createdAt": 1 });
+    console.log(posts);
     res.status(201).json(posts);
   } catch (err: any) {
     res.status(400).json({ message: err.message });
